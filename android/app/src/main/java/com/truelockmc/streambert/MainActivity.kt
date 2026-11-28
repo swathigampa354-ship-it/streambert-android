@@ -1,14 +1,15 @@
 package com.truelockmc.streambert
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.os.Bundle
+import android.webkit.MimeTypeMap
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
-import androidx.webkit.AssetsPathHandler
 import androidx.webkit.WebViewAssetLoader
 
 /**
@@ -21,6 +22,10 @@ import androidx.webkit.WebViewAssetLoader
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+
+    /** Serves bundled frontend files (assets/frontend/) for the fixed origin. */
+    private val assetHandler =
+        WebViewAssetLoader.PathHandler { uri -> serveAsset(uri) }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,21 +45,18 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
-        if (BuildConfig.DEBUG) {
-            WebView.setWebContentsDebuggingEnabled(true)
-        } else {
-            WebView.setWebContentsDebuggingEnabled(false)
-        }
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
         val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/", AssetsPathHandler(this))
+            .addPathHandler("/", assetHandler)
             .build()
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView?,
                 request: WebResourceRequest?
-            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request)
+            ): WebResourceResponse? =
+                request?.url?.let { assetLoader.shouldInterceptRequest(it) }
 
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
@@ -63,6 +65,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.loadUrl("https://appassets.androidplatform.net/index.html")
+    }
+
+    private fun serveAsset(uri: Uri): WebResourceResponse? {
+        val path = uri.path?.trimStart('/') ?: return null
+        if (path.isEmpty()) return assetResponse("index.html")
+        // extensionless paths fall back to index.html (SPA), missing files → null
+        return assetResponse(path) ?: if (!path.contains('.')) assetResponse("index.html") else null
+    }
+
+    private fun assetResponse(assetPath: String): WebResourceResponse? = try {
+        val stream = assets.open("frontend/$assetPath")
+        val ext = assetPath.substringAfterLast('.', "").lowercase()
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+            ?: if (ext.isEmpty() || ext == "html") "text/html" else "application/octet-stream"
+        val encoding =
+            if (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json"))
+                "UTF-8" else ""
+        WebResourceResponse(mime, encoding, stream)
+    } catch (_: Exception) {
+        null
     }
 
     @Deprecated("Deprecated in Java")
