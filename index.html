@@ -8,6 +8,8 @@
     </head>
     <body>
         <div id="root"></div>
+        <!-- Android shell: must run before the app bundle (Stage 1 shim) -->
+        <script src="./platform-shim.js"></script>
         <script type="module" src="/src/main.jsx"></script>
     </body>
 </html>

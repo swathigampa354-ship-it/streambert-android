@@ -4,3 +4,12 @@ download_config.ini
 dist/
 *.zip
 *secret.txt
+
+# Android (Stage 1) — built in CI, never committed except artifacts/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/frontend/
+*.apk
+!artifacts/*.apk

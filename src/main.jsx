@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./i18n";
+import "./utils/platform";
 import App from "./App";
 import "./styles/global.css";
 
