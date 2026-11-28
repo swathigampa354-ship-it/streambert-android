@@ -10,6 +10,6 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
-android/app/src/main/assets/frontend/
+android/app/src/main/assets/
 *.apk
 !artifacts/*.apk
