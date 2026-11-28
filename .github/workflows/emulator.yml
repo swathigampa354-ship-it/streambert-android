@@ -31,11 +31,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform + build-tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Android SDK (runner preinstalled) + platform 35
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -1)
+          echo "sdkmanager=$SDKM"
+          yes | "$SDKM" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKM" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0"
+          ls "$ANDROID_HOME/platforms"
 
       - name: Setup Gradle 8.9 (pinned)
         run: |
