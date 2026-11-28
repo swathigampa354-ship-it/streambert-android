@@ -1,0 +1,23 @@
+Streambert for Android
+Copyright (C) 2026 Streambert Android contributors
+
+This application is a derivative work of Streambert
+(https://github.com/truelockmc/streambert), Copyright (C) the Streambert
+upstream authors, used under the GNU General Public License v3.0.
+
+Upstream project: https://github.com/truelockmc/streambert
+License: GNU GPL-3.0 (see LICENSE — same license as upstream applies to
+this entire repository).
+
+Third-party dependencies and their licenses are recorded here as they are
+added:
+- React 18, React DOM, Vite and the upstream dependency set: as declared
+  in package.json / upstream NOTICE (MIT / BSD / ISC family — see
+  node_modules/*/package.json for exact terms).
+- @noriginmedia/norigin-spatial-navigation (planned, Stage 5): MIT.
+- Ad-block host lists (planned, Stage 4): license of each source list
+  will be recorded here before it is bundled.
+
+This app does not host, store or distribute any media content. It opens
+publicly reachable streams in media players the user already has
+installed.
